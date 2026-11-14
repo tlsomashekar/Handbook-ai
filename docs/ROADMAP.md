@@ -2,7 +2,49 @@
 
 **Purpose:** learn the concepts well enough to implement, debug, and explain them, while building a reviewable GitHub portfolio for Java/backend roles involving AI. This is an educational project. Repository naming or documentation cannot guarantee interview shortlisting.
 
-Start with the [handbook](LEARNING-HANDBOOK.md); use [experiments](EXPERIMENTS.md) to capture evidence. Plan for 5–7 hours a week over eight milestones. Advance when you can explain and demonstrate the result, not because a week has passed.
+Start with the [handbook](LEARNING-HANDBOOK.md); use [experiments](EXPERIMENTS.md) to capture evidence. Plan for **5–7 hours a week across 12 weeks**, covering eight milestones and a final catch-up week. Advance when you can explain and demonstrate the result, not because a week has passed.
+
+## Timeline: 16 November 2026 – 7 February 2027
+
+Schedule added on **14 November 2026**. Assumed start: **Monday, 16 November 2026**, using India Standard Time (Asia/Kolkata). Weeks run Monday–Sunday. The target for the portfolio milestone is **31 January 2027**, with a catch-up and revision window through **7 February 2027**. Total reserved effort is **60–84 hours**, including that final week.
+
+The eight milestones remain the same. Baseline correctness, RAG, and evaluation each get two weeks because they involve implementation and evidence collection. Dates are planning targets, not claims that work has been completed. All scheduled work starts as planned; the earlier build review is historical evidence only.
+
+| Weeks | Dates | Milestone / focus | Time budget | Checkpoint by the end of the period |
+| --- | --- | --- | --- | --- |
+| 1–2 | 16–29 Nov 2026 | 1. Reproducible baseline | 10–14 hours | Week 1: run apps, trace requests, add calendar/balance tests, reproduce holiday mismatch. Week 2: fix domain behavior, share services, align Java config, validate input, and run offline tests in CI. |
+| 3 | 30 Nov–6 Dec 2026 | 2. Structured extraction | 5–7 hours | Label at least 20 requests, evaluate each field, and record missing/ambiguous-input behavior. |
+| 4 | 7–13 Dec 2026 | 3. Tools and assessment | 5–7 hours | Return typed facts, implement Java eligibility checks, and demonstrate that generated wording cannot change the computed decision. |
+| 5 | 14–20 Dec 2026 | 4. MCP | 5–7 hours | Expose all three tools, test discovery/invocation and local/remote parity, and record a server-down case. |
+| 6–7 | 21 Dec 2026–3 Jan 2027 | 5. RAG | 10–14 hours | Week 6: versioned policy ingestion, metadata, persistence, and source references. Week 7: at least 20 labeled questions, retrieval tuning, and separate retrieval/answer results. |
+| 8 | 4–10 Jan 2027 | 6. Conversation | 5–7 hours | Add scoped conversation IDs, follow-up clarification, isolation checks, and bounds on history/tool iterations. |
+| 9–10 | 11–24 Jan 2027 | 7. Evaluation and failure handling | 10–14 hours | Week 9: repeatable evaluation and latency/token measurements. Week 10: controlled dependency failures, time budgets, synthetic access checks, and a before/after report. |
+| 11 | 25–31 Jan 2027 | 8. Portfolio presentation | 5–7 hours | Check clean-clone setup, compare two available model configurations, publish real results, record a five-minute demo, and rehearse questions using evidence. |
+| 12 | 1–7 Feb 2027 | Catch-up and interview revision | 5–7 hours reserved | Close incomplete criteria, resolve documentation gaps, rehearse two mock interviews, and explain one failure/fix without notes. |
+
+### Weekly rhythm
+
+Use a **six-hour default week**, adjusting within the 5–7 hour budget:
+
+- **Tuesday — 1 hour:** learn the concept and revise the relevant handbook section.
+- **Thursday — 1 hour:** trace the existing code and start the smallest implementation change.
+- **Saturday — 3 hours:** implement, test expected/failure cases, and capture results.
+- **Sunday — 1 hour:** update the experiment log, commit the work, practice a two-minute explanation, and plan the next week.
+
+On 16 November, use the first session to run the existing applications and establish your personal baseline. If a listed session does not fit your week, move it while keeping the weekly checkpoint.
+
+### Progress reviews and schedule changes
+
+| Review date | Review question | Evidence to link |
+| --- | --- | --- |
+| 29 Nov 2026 | Can I reproduce a domain bug and prove its fix without a model? | Executed tests, CI run, implementation commit |
+| 20 Dec 2026 | Can I explain extraction, local tools, and remote MCP calls? | Extraction results, typed assessment tests, actual MCP trace |
+| 3 Jan 2027 | Can I distinguish retrieval failure from generation failure? | Labeled questions, retrieved sources, evaluation report |
+| 24 Jan 2027 | Can I demonstrate quality and predictable failures? | Before/after results, time-budget/error tests, access checks |
+| 31 Jan 2027 | Can another developer run it and understand the decisions? | Clean-clone walkthrough, real demo, updated READMEs |
+| 7 Feb 2027 | Can I defend the implementation and its limitations in an interview? | Completed criteria, mock-interview notes, unresolved gaps |
+
+At each Sunday review, record **status (planned / in progress / complete), actual hours, evidence links, and the next action** in the [experiment log](EXPERIMENTS.md). Mark a milestone complete only when its criteria below are met. If work slips, use week 12; if it needs more time, move later target dates and record the reason rather than skipping verification. December holiday availability is not assumed—adjust those sessions explicitly if needed.
 
 ## Repository identity
 

@@ -75,13 +75,15 @@ Record the Spring AI version and model id in every experiment row — results ar
 
 **Status:** done — `ObservabilityService` emits one-line JSON for every tool call (`ai.tools`: name, args, typed result, latency) and model endpoint (`ai.model`: endpoint, latency, error); Spring AI observation logging enabled for token accounting; privacy rule (no user message content) and escaping tested — 16/16 offline tests green, commit `ff77eea`. Live trace capture pending the next ollama-profile run.
 
-### 5. MCP depth — 1 week (5–7 h)
+### 5. MCP depth — 1 week (5–7 h) — ✅ core complete (offline-verified)
 
 **Learn:** initialization, discovery, transport, errors, and the **MCP 2026-07-28 "modern" protocol revision** now supported by Spring AI 2.1.x.
 
 **Build:** expose all three tools through shared services; integration tests for discovery and invocation; verify local/remote result parity; demonstrate and record a server-down case.
 
 **Exit:** discovery/invocation tests for all tools pass; a recorded server-down failure with controlled error behavior.
+
+**Status:** done — all three tools (`get_leave_balance`, `get_leave_policy`, `count_working_days`) exposed over MCP through the shared services (duplicated balance switch deleted); offline parity tests pin MCP/local result identity; the client's server-down behavior is recorded as an automated test (fail-fast startup with an unreachable server — graceful degradation noted as the future improvement). Live end-to-end discovery/invocation trace over the wire still to be captured in a server-up session.
 
 ### 6. RAG beyond the demo — 2 weeks (10–14 h)
 

@@ -4,14 +4,15 @@ Reverse-chronological record of completed learning sessions. Each entry lists th
 
 ---
 
-## Session of 29 December 2026 (part 2) — CI verified green, badges added
+## Session of 29 December 2026 (part 2) — CI verified green on both repos, badges live
 
 | # | Outcome | Evidence |
 | --- | --- | --- |
-| 1 | GitHub Actions results confirmed via the API: CI **failure** on `78ea9ff` (the failing-test commit — the intended red) and **success** on `7c36643` and `3392405` | GitHub Actions run list for `employee-leave-ai-assistant` |
-| 2 | CI badge added to the server README, backed by the green runs | `springai/README.md` |
-| 3 | mcp-client had **no workflow** (zero runs existed); the same offline CI workflow added there, badge added to its README | `mcp-client/.github/workflows/ci.yml`; client README |
-| 4 | `GEMINI_API_KEY` is not set in the agent shell, so the 2.1.1 startup check remains owner-run (steps in the open items below) | Shell environment check, 29 Dec |
+| 1 | GitHub Actions results confirmed via the API for the server repo: CI **failure** on `78ea9ff` (the failing-test commit — the intended red) and **success** on `7c36643` and `3392405` | GitHub Actions run list for `employee-leave-ai-assistant` |
+| 2 | CI badge added to the server README, backed by the green runs; committed `2255317` | `springai/README.md` |
+| 3 | mcp-client had **no workflow** (zero runs existed); the same offline CI workflow added, badge added to its README, committed and pushed as `46f964d` | `mcp-client/.github/workflows/ci.yml` |
+| 4 | **First client CI run completed: success** — both repos now have green offline CI | GitHub Actions run list for `employee-leave-mcp-client` |
+| 5 | `GEMINI_API_KEY` is not set in the agent shell, so the 2.1.1 startup check remains owner-run (steps under open items) | Shell environment check, 29 Dec |
 
 ## Session of 28–29 December 2026 — Milestone 1 (reproducible baseline) completed
 
@@ -45,10 +46,8 @@ Source-level review of both apps: documented the five implemented patterns (mode
 
 ## Open items carried forward
 
-Only one remains from the old list:
+Only one remains:
 
-- **2.1.1 startup verification (owner-run — needs the API key in your own shell):** start the server (`springai/`, port 8080), confirm the context boots and the MCP server registers, then exercise `/ai`, `/leave-balance`, and `/knowledge/ask`; then start the client (`mcp-client/`, port 8081), confirm tool discovery in its log and a real answer from `/mcp-chat`. Record the results as an experiment row in [EXPERIMENTS.md](EXPERIMENTS.md) — including anything that needed adjusting for 2.1.1.
+- **2.1.1 startup verification (owner-run — the API key lives only in the owner's shell):** start the server (`springai/`, port 8080), confirm the context boots and the MCP server registers, then exercise `/ai`, `/leave-balance`, and `/knowledge/ask`; then start the client (`mcp-client/`, port 8081), confirm tool discovery in its log and a real answer from `/mcp-chat`. Record the results as an experiment row in [EXPERIMENTS.md](EXPERIMENTS.md) — including anything that needed adjusting for 2.1.1.
 
-New item opened this session:
-
-- Confirm the **mcp-client's first CI run** goes green after the workflow's first push (the badge in its README points at it).
+Standing instruction in force (29 Dec 2026): documentation and progress entries are updated automatically as work completes — see `AGENTS.md` at the workspace root.

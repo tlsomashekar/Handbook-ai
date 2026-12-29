@@ -178,7 +178,7 @@ flowchart LR
 
 This is **planned**. It makes arithmetic and eligibility reproducible while retaining natural language. Manager approval remains separate.
 
-Concrete issue: policy excludes public holidays; the calculator only excludes weekends. Configure a synthetic weekday holiday, demonstrate the failing case, fix it, and retain the regression test. This becomes an interview story with evidence.
+Concrete issue: policy excludes public holidays; the calculator only excludes weekends. Configure a synthetic weekday holiday, demonstrate the failing case, fix it, and retain the regression test. This becomes an interview story with evidence. The failing regression test now lives at `src/test/java/com/java/example/springai/service/DateCalculationServiceTest.java`.
 
 ## 8. Tradeoffs to defend
 
@@ -205,7 +205,7 @@ Use the separate [interview questions and short answers](../interviews/QUESTIONS
 
 ## Official references
 
-Live docs may describe versions newer than pinned Spring AI 2.0.1. Check compatibility before copying APIs.
+Live docs describe Spring AI 2.1.x; this project's BOM is being moved from the old 2.0.1 pin to the **2.1.1** target — see the [roadmap stack baseline](ROADMAP.md). Spring AI 2.0.4/2.1.1 shipped in December 2026: the newer lines fix 13 CVEs carried by the 2.0.1 pin, and 2.1 adds the MCP 2026-07-28 “modern” protocol revision and the Session API. After the bump, re-verify every copied API against the pinned version before relying on tutorials or generated examples.
 
 - [Structured output](https://docs.spring.io/spring-ai/reference/api/structured-output.html)
 - [Tool calling](https://docs.spring.io/spring-ai/reference/api/tools.html)

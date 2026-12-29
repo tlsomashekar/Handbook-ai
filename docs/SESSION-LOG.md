@@ -4,6 +4,16 @@ Reverse-chronological record of completed learning sessions. Each entry lists th
 
 ---
 
+## Session of 29 December 2026 (part 3) — Milestone 2 harness built (live run pending)
+
+| # | Outcome | Evidence |
+| --- | --- | --- |
+| 1 | Versioned extraction dataset created: **20 labeled messages** covering complete requests, missing employees, unanchored relative dates, impossible/reversed dates, non-ISO formats, unknown leave types, non-request text, a two-request message, blank input, and injection text — each with expected per-field values and an explicit abstention contract | `springai/eval/extraction-v1.jsonl` |
+| 2 | Evaluation runner created: stdlib-only Python script hitting `GET /leave` per case, scoring per-field exact match (absent fields may return null/omitted; `employee` may be "unknown"), printing the per-field accuracy table and writing `eval-results.json` | `springai/eval/run_extraction_eval.py` |
+| 3 | Experiment 2 recorded as **harness ready, live run pending** — the run needs the API key in the owner's shell | [EXPERIMENTS.md](EXPERIMENTS.md), Experiment 2 |
+
+**To close Milestone 2:** with the server running (`GEMINI_API_KEY` set), run `python springai/eval/run_extraction_eval.py`, then record the printed per-field table into Experiment 2 (auto-updated per the standing instruction in `AGENTS.md`).
+
 ## Session of 29 December 2026 (part 2) — CI verified green on both repos, badges live
 
 | # | Outcome | Evidence |
@@ -12,7 +22,7 @@ Reverse-chronological record of completed learning sessions. Each entry lists th
 | 2 | CI badge added to the server README, backed by the green runs; committed `2255317` | `springai/README.md` |
 | 3 | mcp-client had **no workflow** (zero runs existed); the same offline CI workflow added, badge added to its README, committed and pushed as `46f964d` | `mcp-client/.github/workflows/ci.yml` |
 | 4 | **First client CI run completed: success** — both repos now have green offline CI | GitHub Actions run list for `employee-leave-mcp-client` |
-| 5 | `GEMINI_API_KEY` is not set in the agent shell, so the 2.1.1 startup check remains owner-run (steps under open items) | Shell environment check, 29 Dec |
+| 5 | `GEMINI_API_KEY` is not set in the agent shell, so live-model steps remain owner-run (see open items) | Shell environment check, 29 Dec |
 
 ## Session of 28–29 December 2026 — Milestone 1 (reproducible baseline) completed
 
@@ -46,8 +56,7 @@ Source-level review of both apps: documented the five implemented patterns (mode
 
 ## Open items carried forward
 
-Only one remains:
-
-- **2.1.1 startup verification (owner-run — the API key lives only in the owner's shell):** start the server (`springai/`, port 8080), confirm the context boots and the MCP server registers, then exercise `/ai`, `/leave-balance`, and `/knowledge/ask`; then start the client (`mcp-client/`, port 8081), confirm tool discovery in its log and a real answer from `/mcp-chat`. Record the results as an experiment row in [EXPERIMENTS.md](EXPERIMENTS.md) — including anything that needed adjusting for 2.1.1.
+- **2.1.1 startup verification (owner-run — the API key lives only in the owner's shell):** start the server (`springai/`, port 8080), confirm the context boots and the MCP server registers, then exercise `/ai`, `/leave-balance`, and `/knowledge/ask`; then start the client (`mcp-client/`, port 8081), confirm tool discovery in its log and a real answer from `/mcp-chat`. Record the results as part of Experiment 2's run configuration in [EXPERIMENTS.md](EXPERIMENTS.md).
+- **Experiment 2 live run (same server-up session):** `python springai/eval/run_extraction_eval.py`, then record the per-field table — this closes Milestone 2.
 
 Standing instruction in force (29 Dec 2026): documentation and progress entries are updated automatically as work completes — see `AGENTS.md` at the workspace root.

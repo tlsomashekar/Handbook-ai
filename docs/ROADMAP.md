@@ -55,13 +55,15 @@ Record the Spring AI version and model id in every experiment row — results ar
 
 **Exit:** 20 labeled cases with per-field exact-match results and clarification behavior recorded.
 
-### 3. Typed tools and deterministic assessment — 1 week (5–7 h)
+### 3. Typed tools and deterministic assessment — 1 week (5–7 h) — ✅ complete (offline-verified)
 
 **Learn:** tool schemas, selection, arguments, the tool execution loop; who executes tools and who owns correctness.
 
 **Build:** return typed domain results instead of prose strings; implement the eligibility check in Java; the model explains computed facts but cannot change them.
 
 **Exit:** expected results for sufficient/insufficient balance, unknown employee, weekend-only interval, invalid dates; model wording cannot change the decision.
+
+**Status:** done — tools return typed records (`BalanceResult`, `WorkingDaysResult`, `LeaveEligibility`); `LeaveEligibilityService` computes the decision in Java; 12/12 offline tests green including the injection-invariance test; `/leave-assessment` live verification on the ollama profile still pending.
 
 ### 4. Observability — 1 week (5–7 h)
 

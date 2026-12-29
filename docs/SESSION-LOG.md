@@ -4,6 +4,15 @@ Reverse-chronological record of completed learning sessions. Each entry lists th
 
 ---
 
+## Session of 29 December 2026 (part 2) — CI verified green, badges added
+
+| # | Outcome | Evidence |
+| --- | --- | --- |
+| 1 | GitHub Actions results confirmed via the API: CI **failure** on `78ea9ff` (the failing-test commit — the intended red) and **success** on `7c36643` and `3392405` | GitHub Actions run list for `employee-leave-ai-assistant` |
+| 2 | CI badge added to the server README, backed by the green runs | `springai/README.md` |
+| 3 | mcp-client had **no workflow** (zero runs existed); the same offline CI workflow added there, badge added to its README | `mcp-client/.github/workflows/ci.yml`; client README |
+| 4 | `GEMINI_API_KEY` is not set in the agent shell, so the 2.1.1 startup check remains owner-run (steps in the open items below) | Shell environment check, 29 Dec |
+
 ## Session of 28–29 December 2026 — Milestone 1 (reproducible baseline) completed
 
 **Goal:** turn the plan's first milestone into verified evidence. All items below were executed and verified in this session.
@@ -22,7 +31,7 @@ Reverse-chronological record of completed learning sessions. Each entry lists th
 | 10 | Plan review and revisions: retired the dated schedule, rewrote the roadmap as effort-based durations (10 milestones), added observability / evaluation-harness / RAG-corpus / identity milestones, moved identity & access control to Milestone 9 by owner decision | [ROADMAP.md](ROADMAP.md) revision history note |
 | 11 | Added `AGENTS.md` at the workspace root — order of truth, done-vs-not-done checklist with exact commands, hard rules for evidence, tests, versions, and security | `AGENTS.md` (workspace root, not a repo file) |
 
-**Interview stories advanced:** #1 Correctness (holiday mismatch) — problem, failing test, fix, and regression test all captured; #2 Architecture (duplicated services / DI) — refactor committed, explanation pending rehearsal.
+**Interview stories advanced:** #1 Correctness (holiday mismatch) — problem, failing test, fix, and regression test all captured, and the GitHub CI history shows the red→green; #2 Architecture (duplicated services / DI) — refactor committed, explanation pending rehearsal.
 
 ## Session of 14 November 2026 — planning only
 
@@ -36,6 +45,10 @@ Source-level review of both apps: documented the five implemented patterns (mode
 
 ## Open items carried forward
 
-- Confirm GitHub Actions runs are green for `78ea9ff` → `3392405`; add the CI badge to both READMEs.
-- 2.1.1 startup verification of both apps (server boots, client discovers tools, `/mcp-chat` answers) — record as its own experiment.
-- Milestone 2: 20 labeled extraction messages, per-field results (Experiment 2).
+Only one remains from the old list:
+
+- **2.1.1 startup verification (owner-run — needs the API key in your own shell):** start the server (`springai/`, port 8080), confirm the context boots and the MCP server registers, then exercise `/ai`, `/leave-balance`, and `/knowledge/ask`; then start the client (`mcp-client/`, port 8081), confirm tool discovery in its log and a real answer from `/mcp-chat`. Record the results as an experiment row in [EXPERIMENTS.md](EXPERIMENTS.md) — including anything that needed adjusting for 2.1.1.
+
+New item opened this session:
+
+- Confirm the **mcp-client's first CI run** goes green after the workflow's first push (the badge in its README points at it).

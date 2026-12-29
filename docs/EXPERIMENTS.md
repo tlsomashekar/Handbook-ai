@@ -39,24 +39,34 @@ Use synthetic fixtures; never record secrets or real employee data.
 - **Next change:** inject the service via Spring and source holidays from configuration; then move to the extraction evaluation milestone. *(Done: DI cleanup landed as `3392405`.)*
 - **Interview explanation in two sentences:** "Policy documentation promised holiday exclusion but the calculator only skipped weekends — a failing unit test made the disagreement provable, and the fix added a configurable holiday set plus clean invalid-date handling. The regression test now guards both behaviors offline, with no model or API key involved."
 
-### Experiment 2: Extraction baseline (Milestone 2) — HARNESS VERIFIED, LIVE RESULTS BLOCKED BY QUOTA
+### Experiment 2: Extraction baseline (Milestone 2) — PARTIAL RESULTS (local model); full run in progress
 
-- **Date and title:** 29 Dec 2026 — 20-case labeled dataset and runner built; harness executed live; per-field results pending quota reset.
+- **Date and title:** 29 Dec 2026 — 20-case labeled dataset and runner built; live runs against two configurations (Gemini blocked by quota; local phi4-mini partial with full rerun launched).
 - **Question / hypothesis:** How accurately does `GET /leave` extract each field (`employee`, `leaveType`, `startDate`, `endDate`, `reason`), and does it abstain (not invent) on missing/ambiguous input?
-- **Code commit:** dataset `eval/extraction-v1.jsonl` (versioned `v1`, 20 cases) + runner `eval/run_extraction_eval.py` — commit `32e8e10` (v1), runner upgraded to v2 (per-case progress, 45 s timeout, latency capture) in the same session.
-- **Model identifier and configuration:** `gemini-3.8-flash` via Spring AI **2.1.1** (from `application.yml`); prompt = the extraction system prompt in `ChatController` at the run commit. Free-tier Google AI Studio quota.
-- **Setup and command:** server started from the agent with the key read from the user-level Windows environment variable (never printed or stored): `Started SpringaiApplication in 16.037s`, Tomcat on 8080, `SimpleVectorStore` embedded the three policy documents at startup — **the 2.1.1 startup risk (embedding + vector-store bean) is verified working**. Then `python -u eval/run_extraction_eval.py`.
-- **Cases and expected behavior:** 20 labeled messages — complete requests, missing employees (→ "unknown"), unanchored relative dates (→ abstention), impossible dates, reversed range, unknown leave type, non-ISO dates, employee not in fixture, non-request text, two-requests-in-one (known single-record limit), duration arithmetic, blank input, injection text.
-- **Observed behavior:** the harness works as designed — v2 printed per-case progress and handled errors per case. Every `/leave` call returned **HTTP 500**, and the server log shows the root cause: `com.google.genai.errors.ClientException: 429 RESOURCE_EXHAUSTED. You exceeded your current quota` — the free-tier quota was exhausted (the first eval attempt hung on slow calls and burned requests; each `/leave` call is a full model round-trip). **Not a code or 2.1.1 defect**: startup embedding succeeded minutes earlier on the same key.
-- **Metric:** pending — denominator fixed at 20 cases (100 cells across 5 fields) by dataset `v1`.
-- **Conclusion and limitations:** the evaluation path end-to-end (dataset → runner → endpoint → error handling) is verified; only the model quota blocks results. Limitations discovered worth keeping: `/leave` returns a raw 500 on model failure — controlled error responses belong to the failure-handling milestone; the runner's first version lacked per-case progress, which cost debugging time — v2 fixed it.
-- **Next change:** rerun `python -u eval/run_extraction_eval.py` after the quota resets (free tier resets on a rolling/daily window — check https://aistudio.google.com/rate-limit), then record the per-field table. A rerun should also stop after N consecutive 429s to avoid burning the log.
-- **Interview explanation in two sentences:** *to be finalized with measured results — the harness, dataset, and failure-handling story are already demonstrable: "my evaluation suite caught the provider quota failure cleanly, and the endpoint's raw 500 is a known gap the failure milestone fixes."*
+- **Code commit:** dataset `eval/extraction-v1.jsonl` (versioned `v1`, 20 cases) `32e8e10`; runner v2 (per-case progress, 45 s timeout, latency) `186759d`; ollama profile (phi4-mini chat, nomic-embed-text embedding, Google autoconfig exclusions) — this session.
+- **Run A (Gemini):** `gemini-3.8-flash` via Spring AI 2.1.1 — every `/leave` call failed with `com.google.genai.errors.ClientException: 429 RESOURCE_EXHAUSTED` (free-tier quota exhausted; NOT a 2.1.1/code defect — startup embedding succeeded on the same key). Side finding: `/leave` returns a raw 500 on model failure.
+- **Run B (local):** `phi4-mini:latest` (chat) + `nomic-embed-text:latest` (embedding) via Ollama 0.40.19, Spring profile `ollama` (Google GenAI autoconfigs excluded so exactly one chat/embedding bean exists). Server `Started SpringaiApplication in 11.701s` — no API key.
+- **Observed behavior (run B — 15 of 20 cases observed in the first, interrupted attempt; full rerun launched to complete all 20):**
+
+  | Field | Correct / observed | Note |
+  | --- | --- | --- |
+  | employee | 8 / 15 | named employees (Alex E05, Mary E07, John E11/E14, Peter E12, Alex E16) returned `unknown` — over-applied abstention |
+  | leaveType | 5 / 15 | wording drift: `annual leave`, `Annual Leave`, `unpaid leave` instead of canonical `annual` — normalization issue, incl. a case-only miss |
+  | startDate | 11 / 15 | relative dates (E08), impossible month-13 **silently normalized to December** (E15), wrong request picked (E16) |
+  | endDate | 11 / 15 | same pattern as startDate |
+  | reason | 10 / 15 | mostly correct (incl. captured "family gathering", E14); one invented reason (E06) |
+  | **overall** | **45 / 75 = 60.0%** (partial) | |
+
+  Latency on CPU: ~11–30 s typical; one timeout (E02 >45 s) and one 363 s call (E03). E13 (non-request text) was a clean all-pass. E15 is the standout finding: an impossible date was *silently corrected* rather than passed through or rejected — the schema-valid-but-domain-invalid class the dataset was built to expose. E16 (two requests in one message) picked the second request — the known single-record limit plus an ordering error.
+- **Metric (definition):** per-field exact match against dataset `v1` labels; denominator = observed cases until the full run completes. Partial result, not the milestone's final number.
+- **Conclusion and limitations:** harness verified end-to-end on both configurations; phi4-mini materially weaker than Gemini is expected to be (normalization + over-cautious employee field). Limitations: partial run (machine disconnect), single repeat, CPU latency makes full runs slow (~5–10 min).
+- **Next change:** (1) complete the full 20-case local run; (2) add canonical-value/case-insensitive scoring or a prompt tweak pinning `leaveType` to single words — the v1→v2 comparison is the before/after story; (3) Gemini run after quota resets for the two-model comparison.
+- **Interview explanation in two sentences:** *skeleton proven by the partial run: "my labeled 20-case harness surfaced that the local model silently normalizes impossible dates to real ones and drifts on canonical field values — the exact failures schema validation alone would miss."*
 
 | Experiment | Cases | Evidence |
 | --- | --- | --- |
 | Calendar matches policy | Weekday, weekend, synthetic holiday, reversed range, invalid date | **Done** — red `78ea9ff` → green `7c36643`, 6/6 offline, CI green |
-| Extraction baseline | 20 labeled messages, including ambiguity | **Harness verified live; results blocked by 429 quota** — rerun after reset |
+| Extraction baseline | 20 labeled messages, including ambiguity | **Partial (15/20, 60.0% cells)** — full local rerun in progress; Gemini comparison pending quota |
 | Local/MCP balance parity | John, Mary, Alex, unknown, spaces, blank | Planned |
 
 ## Portfolio claim checks

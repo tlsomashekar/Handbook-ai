@@ -4,61 +4,50 @@ Reverse-chronological record of completed learning sessions. Each entry lists th
 
 ---
 
-## Session of 29 December 2026 (part 3) — Milestone 2 harness built and live-verified; results blocked by quota
+## Session of 29 December 2026 (part 3) — local-model evaluation: first real numbers
 
 | # | Outcome | Evidence |
 | --- | --- | --- |
-| 1 | Versioned extraction dataset created: **20 labeled messages** covering complete requests, missing employees, unanchored relative dates, impossible/reversed dates, non-ISO formats, unknown leave types, non-request text, a two-request message, blank input, and injection text — each with expected per-field values and an explicit abstention contract | `springai/eval/extraction-v1.jsonl`; commit `32e8e10` |
-| 2 | Evaluation runner created and executed live against the running server; v1 lacked per-case progress (cost debugging time when the run appeared hung); v2 added per-case progress output, 45 s per-call timeout, and latency capture | `springai/eval/run_extraction_eval.py` |
-| 3 | **2.1.1 startup verification (server):** booted from the agent with the key read from the user-level environment variable (never printed): `Started SpringaiApplication in 16.037s`, Tomcat on 8080, and the `SimpleVectorStore` embedded all three policy documents at startup — the riskiest 2.1.1 surface (embedding + vector-store bean) works | `springai/server.log`, 29 Dec |
-| 4 | **Live `/leave` calls fail with `429 RESOURCE_EXHAUSTED`** (free-tier Gemini quota exhausted — the first hung eval attempt plus earlier app runs consumed it). Verified **not** a 2.1.1 or code defect: startup embedding succeeded minutes earlier on the same key. Side finding: `/leave` returns a raw 500 on model failure — controlled error responses belong to the failure-handling milestone | server.log stack traces (`com.google.genai.errors.ClientException: 429`), Experiment 2 in [EXPERIMENTS.md](EXPERIMENTS.md) |
-| 5 | Experiment 2 recorded as **harness verified, results pending quota reset**; rerun closes Milestone 2 | [EXPERIMENTS.md](EXPERIMENTS.md) |
+| 1 | **Ollama discovered already installed** (v0.40.19, service running) with `nomic-embed-text` + `phi4-mini` present; `llama3.1` pull started | `ollama list` output |
+| 2 | **Ollama profile wired in:** `spring-ai-starter-model-ollama` added to the pom; `application.yml` gained an `ollama` profile (chat `phi4-mini:latest`, embedding `nomic-embed-text:latest`). First boot failed — both Google and Ollama embedding beans matched (`required a single bean, but 2 were found`); fixed by excluding the Google GenAI autoconfigs in that profile | `springai/pom.xml`, `springai/src/main/resources/application.yml`; boot logs |
+| 3 | **Local server verified:** `Started SpringaiApplication in 11.701s` on the `ollama` profile — no API key, no quota | `server-ollama.log` |
+| 4 | **Partial extraction results (15 of 20 cases, first attempt interrupted by a machine disconnect; full rerun launched):** overall 45/75 cells = 60.0%. Headline findings: `leaveType` wording drift, named employees returned `unknown` (over-applied abstention), and **impossible month-13 dates silently normalized to December**. Full table in Experiment 2 | [EXPERIMENTS.md](EXPERIMENTS.md), Experiment 2 |
+| 5 | Run A (Gemini) remains blocked by `429 RESOURCE_EXHAUSTED`; `/leave` raw-500-on-model-failure noted as a failure-milestone fix | server.log stack traces |
+| 6 | Earlier in this session: CI verified green on both repos (`78ea9ff` red by design → `7c36643`, `3392405`, client `46f964d` green); badges live | GitHub Actions API checks; commits `2255317`, `b3121b3`, `34d8fd1` |
 
-**To close Milestone 2:** after the quota resets (check https://aistudio.google.com/rate-limit), with the server running: `python -u springai/eval/run_extraction_eval.py`, then the per-field table is recorded into Experiment 2 automatically (standing instruction in `AGENTS.md`).
-
-## Session of 29 December 2026 (part 2) — CI verified green on both repos, badges live
-
-| # | Outcome | Evidence |
-| --- | --- | --- |
-| 1 | GitHub Actions results confirmed via the API for the server repo: CI **failure** on `78ea9ff` (the failing-test commit — the intended red) and **success** on `7c36643` and `3392405` | GitHub Actions run list for `employee-leave-ai-assistant` |
-| 2 | CI badge added to the server README, backed by the green runs; committed `2255317` | `springai/README.md` |
-| 3 | mcp-client had **no workflow** (zero runs existed); the same offline CI workflow added, badge added to its README, committed and pushed as `46f964d` | `mcp-client/.github/workflows/ci.yml` |
-| 4 | **First client CI run completed: success** — both repos now have green offline CI | GitHub Actions run list for `employee-leave-mcp-client` |
-| 5 | `GEMINI_API_KEY` is not set in the agent shell but **was found at Windows user level** and used via process env only — never printed, logged, or stored | Shell environment checks, 29 Dec |
+**Interview stories advanced:** #1 Correctness (red→green + CI history); #3 AI quality — the partial extraction table is the first measured AI-quality evidence (schema-valid output that is still wrong).
 
 ## Session of 28–29 December 2026 — Milestone 1 (reproducible baseline) completed
 
-**Goal:** turn the plan's first milestone into verified evidence. All items below were executed and verified in this session.
-
 | # | Outcome | Evidence |
 | --- | --- | --- |
-| 1 | Ran both applications successfully and exercised the endpoints (chat, extraction, balance, assessment, RAG, MCP chat) | User-run; observed outputs |
-| 2 | Created the offline unit-test suite for the working-day calculator — 6 plain-JUnit tests, no Spring context, no API key | `springai/src/test/java/com/java/example/springai/service/DateCalculationServiceTest.java`; commit `78ea9ff` |
-| 3 | **Reproduced the holiday bug as a failing test** — policy promises holiday exclusion, calculator counted a holiday weekday (3 instead of 2 working days), and impossible dates threw a raw `DateTimeParseException` | Failing run: `Tests run: 6, Failures: 2` (4 passed); captured in Experiment 1 of [EXPERIMENTS.md](EXPERIMENTS.md) |
-| 4 | **Fixed it minimally** — constructor-injected `Set<LocalDate>` of public holidays filtered in the stream; narrow `DateTimeParseException` catch returning a clean invalid-date result | Commit `7c36643`; then `Tests run: 6, Failures: 0 — BUILD SUCCESS` at `release 21` |
-| 5 | Added CI workflow running offline tests with **no** `GEMINI_API_KEY` in the environment | `springai/.github/workflows/ci.yml`; commit `78ea9ff`; pushed to GitHub |
-| 6 | Bumped Spring AI BOM **2.0.1 → 2.1.1** in `springai/pom.xml` (current stable line; CVE fixes + MCP 2026-07-28 protocol support) | pom diff; server boot re-verified 29 Dec (see part 3); client startup still to verify |
-| 7 | Fixed the mcp-client Java release mismatch — replaced `maven.compiler.source/target` with `java.version=21`, bumping its effective compile release from 17 to 21; bumped its BOM to 2.1.1 | Commit `f09d5a3` |
-| 8 | **DI cleanup** — `EmployeeService` registered as a `@Service` bean; `ChatController` injects all three services via constructor instead of `new` | Commit `3392405`; post-refactor run `Tests run: 6, Failures: 0 — BUILD SUCCESS` |
-| 9 | Recorded **Experiment 1 (Calendar matches policy)** with the red→green evidence and commit hashes | [EXPERIMENTS.md](EXPERIMENTS.md), first experiment row |
-| 10 | Plan review and revisions: retired the dated schedule, rewrote the roadmap as effort-based durations (10 milestones), added observability / evaluation-harness / RAG-corpus / identity milestones, moved identity & access control to Milestone 9 by owner decision | [ROADMAP.md](ROADMAP.md) revision history note |
-| 11 | Added `AGENTS.md` at the workspace root — order of truth, done-vs-not-done checklist with exact commands, hard rules for evidence, tests, versions, and security | `AGENTS.md` (workspace root, not a repo file) |
-
-**Interview stories advanced:** #1 Correctness (holiday mismatch) — problem, failing test, fix, and regression test all captured, and the GitHub CI history shows the red→green; #2 Architecture (duplicated services / DI) — refactor committed, explanation pending rehearsal.
+| 1 | Ran both applications and exercised all endpoints | User-run; observed outputs |
+| 2 | Offline unit-test suite for the working-day calculator — 6 plain-JUnit tests, no Spring context, no API key | `DateCalculationServiceTest.java`; commit `78ea9ff` |
+| 3 | Holiday bug reproduced as a failing test (holiday counted; raw `DateTimeParseException`) | `Tests run: 6, Failures: 2`; Experiment 1 |
+| 4 | Fixed minimally — constructor-injected holiday `Set`, narrow parse-error catch | Commit `7c36643`; `Tests run: 6, Failures: 0 — BUILD SUCCESS` |
+| 5 | CI workflow (no `GEMINI_API_KEY` in environment) | `.github/workflows/ci.yml`; commit `78ea9ff` |
+| 6 | Spring AI BOM 2.0.1 → 2.1.1 (both repos) | pom diffs; server boot verified on 2.1.1 |
+| 7 | mcp-client release 17 → 21 via `java.version` | Commit `f09d5a3` |
+| 8 | DI cleanup — `EmployeeService` a bean; controller injects all services | Commit `3392405`; tests still 6/6 |
+| 9 | Experiment 1 recorded | [EXPERIMENTS.md](EXPERIMENTS.md) |
+| 10 | Roadmap rewritten: effort-based durations, 10 milestones, identity & access control at Milestone 9 (owner decision) | [ROADMAP.md](ROADMAP.md) |
+| 11 | `AGENTS.md` added — order of truth, done-vs-not-done checklist, hard rules, standing auto-update instruction | Workspace root |
 
 ## Session of 14 November 2026 — planning only
 
-Created the 12-week dated schedule, migrated the 1 November review and handbook into `Handbook-ai/docs/`. No code changed. (This schedule was later retired in favor of effort-based durations — see the roadmap's revision history.)
+Created the 12-week dated schedule, migrated the 1 November review and handbook into `Handbook-ai/docs/`. No code changed. (Later retired for effort-based durations — see roadmap revision history.)
 
 ## Session of 1 November 2026 — initial review (historical)
 
-Source-level review of both apps: documented the five implemented patterns (model call, extraction, local tools, basic RAG, MCP), found the holiday mismatch, disabled tests, duplicated balances, DI bypass, and the release-17 compile issue. Both apps compiled; **0 tests executed**. Preserved in [reviews/INITIAL-PROJECT-REVIEW.md](reviews/INITIAL-PROJECT-REVIEW.md).
+Source-level review of both apps: five implemented patterns documented; holiday mismatch, disabled tests, duplicated balances, DI bypass, release-17 compile issue found. Both apps compiled; **0 tests executed**. Preserved in [reviews/INITIAL-PROJECT-REVIEW.md](reviews/INITIAL-PROJECT-REVIEW.md).
 
 ---
 
 ## Open items carried forward
 
-- **Rerun the extraction eval after the Gemini quota resets** (https://aistudio.google.com/rate-limit): server up, then `python -u springai/eval/run_extraction_eval.py`; record the per-field table into Experiment 2 — that closes Milestone 2.
-- **mcp-client 2.1.1 startup check:** start the server first, then the client; confirm tool discovery in its log and a real answer from `/mcp-chat` (also blocked on quota for the model answer; discovery itself may work — worth checking).
+- **Complete the extraction eval on the local profile** (rerun launched): when `eval-results.json` exists, replace the partial table in Experiment 2 with the full 20-case result — that closes Milestone 2.
+- **Gemini comparison run** after the quota resets (https://aistudio.google.com/rate-limit) — the two-model comparison for the portfolio criterion.
+- **mcp-client 2.1.1 startup check** (server first, then client `/mcp-chat`).
+- Milestone 3 (typed tools and deterministic assessment) is next after Milestone 2 closes.
 
 Standing instruction in force (29 Dec 2026): documentation and progress entries are updated automatically as work completes — see `AGENTS.md` at the workspace root.

@@ -83,7 +83,7 @@ Record the Spring AI version and model id in every experiment row — results ar
 
 **Exit:** discovery/invocation tests for all tools pass; a recorded server-down failure with controlled error behavior.
 
-**Status:** done — all three tools (`get_leave_balance`, `get_leave_policy`, `count_working_days`) exposed over MCP through the shared services (duplicated balance switch deleted); offline parity tests pin MCP/local result identity; the client's server-down behavior is recorded as an automated test (fail-fast startup with an unreachable server — graceful degradation noted as the future improvement). Live end-to-end discovery/invocation trace over the wire still to be captured in a server-up session.
+**Status:** done — all three tools (`get_leave_balance`, `get_leave_policy`, `count_working_days`) exposed over MCP through the shared services (duplicated balance switch deleted); offline parity tests pin MCP/local result identity; the client's server-down behavior is recorded as an automated test — and the test CORRECTED the plan's assumption: the 2.1.1 sync MCP client connects lazily, so an unreachable server yields a client that starts healthy but cannot use its tools (fail-lazy, not fail-fast); explicit startup health reporting is the planned improvement. Live end-to-end discovery/invocation trace over the wire still to be captured in a server-up session.
 
 ### 6. RAG beyond the demo — 2 weeks (10–14 h)
 

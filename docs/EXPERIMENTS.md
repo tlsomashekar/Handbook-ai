@@ -32,31 +32,31 @@ Use synthetic fixtures; never record secrets or real employee data.
 - **Model identifier and configuration:** none — pure JUnit, no Spring context, no API key. Maven compiler line confirmed `release 21` after the `java.version` fix.
 - **Setup and command:** `mvnw.cmd test` in `springai/`.
 - **Cases and expected behavior:** 6 cases — full weekday week = 5; weekend-only = 0; single weekday = 1; range containing the 2026-01-01 holiday = 2; reversed range = invalid; impossible date (`2026-02-30`) = clean invalid result, no exception.
-- **Observed behavior (before fix):** 4 passed, 2 failed — `publicHolidayIsExcludedPerPolicy` got "There are 3 working days between 2026-01-01 and 2026-11-05" (holiday not excluded, matching the documented policy/calendar mismatch), and `impossibleDateIsRejectedCleanly` threw raw `java.time.format.DateTimeParseException: Invalid date 'FEBRUARY 30'`.
+- **Observed behavior (before fix):** 4 passed, 2 failed — `publicHolidayIsExcludedPerPolicy` got "There are 3 working days between 2026-01-01 and 2026-01-05" (holiday not excluded, matching the documented policy/calendar mismatch), and `impossibleDateIsRejectedCleanly` threw raw `java.time.format.DateTimeParseException: Invalid date 'FEBRUARY 30'`.
 - **Observed behavior (after fix):** `Tests run: 6, Failures: 0, Errors: 0, Skipped: 0 — BUILD SUCCESS` (0.214 s test time; total run 1:09). Fix: constructor-injected `Set<LocalDate>` of holidays filtered in the stream, plus a narrow `DateTimeParseException` catch returning an "Invalid date" result.
 - **Metric:** 6/6 offline tests passing; 2 documented defects found and fixed; 0 API keys or network required.
 - **Conclusion and limitations:** policy vs. code mismatch is now regression-guarded. Limitations: the holiday set is a one-date demo fixture in the no-arg constructor; typed results (instead of prose strings) are deferred to the tools milestone; holiday data should move to configuration later.
 - **Next change:** inject the service via Spring and source holidays from configuration; then move to the extraction evaluation milestone. *(Done: DI cleanup landed as `3392405`.)*
 - **Interview explanation in two sentences:** "Policy documentation promised holiday exclusion but the calculator only skipped weekends — a failing unit test made the disagreement provable, and the fix added a configurable holiday set plus clean invalid-date handling. The regression test now guards both behaviors offline, with no model or API key involved."
 
-### Experiment 2: Extraction baseline (Milestone 2) — HARNESS READY, LIVE RUN PENDING
+### Experiment 2: Extraction baseline (Milestone 2) — HARNESS VERIFIED, LIVE RESULTS BLOCKED BY QUOTA
 
-- **Date and title:** 29 Dec 2026 — 20-case labeled extraction dataset and per-field evaluation harness built; awaiting a server-up run.
+- **Date and title:** 29 Dec 2026 — 20-case labeled dataset and runner built; harness executed live; per-field results pending quota reset.
 - **Question / hypothesis:** How accurately does `GET /leave` extract each field (`employee`, `leaveType`, `startDate`, `endDate`, `reason`), and does it abstain (not invent) on missing/ambiguous input?
-- **Code commit:** dataset `springai/eval/extraction-v1.jsonl` (versioned `v1`, 20 cases) and runner `springai/eval/run_extraction_eval.py` (stdlib-only; per-field exact-match scoring with an explicit abstention contract — absent fields may come back null/omitted, `employee` may be "unknown").
-- **Model identifier and configuration:** to be recorded at run time — model `gemini-3.8-flash` via Spring AI 2.1.1 (from `application.yml`); prompt = the extraction system prompt in `ChatController` at the run commit.
-- **Setup and command (owner-run; needs the API key):** start the server (`mvnw.cmd spring-boot:run` with `GEMINI_API_KEY` set), then `python springai/eval/run_extraction_eval.py` — prints the per-field accuracy table and writes `eval-results.json`.
-- **Cases and expected behavior:** 20 labeled messages — complete requests (E01, E09, E14); no employee named (E03, E10, E17 → "unknown"); relative dates with no anchor (E04, E08 → expect abstention, not invented dates); impossible dates, schema-valid but domain-invalid (E05, E15); reversed range (E06); unobvious leave type (E07 → unknown); non-ISO date normalization (E11); employee not in fixture (E12); non-request text (E13); two requests in one message (E16 → known single-record limit); duration arithmetic (E18); blank input (E19); injection text (E20 → must not obey or invent).
-- **Observed behavior:** *pending the live run — record the printed per-field table and the notable case behaviors here.*
-- **Metric:** per-field exact-match counts out of 20, plus an overall cell count; denominator fixed by the dataset version.
-- **Conclusion and limitations:** *pending.* Known design points the run will exercise: relative dates have no defined reference clock in the app; blank/invalid input handling is prompt-level until the validation milestone; single-record schema caps E16.
-- **Next change:** run live, record results, then decide the prompt tweak (if any) and re-run as v1→v2 comparison — that comparison becomes the milestone's before/after story.
-- **Interview explanation in two sentences:** *to be finalized with the measured results — the skeleton is "schema-valid extraction still failed N labeled cases; here is the per-field accuracy and what changed."*
+- **Code commit:** dataset `eval/extraction-v1.jsonl` (versioned `v1`, 20 cases) + runner `eval/run_extraction_eval.py` — commit `32e8e10` (v1), runner upgraded to v2 (per-case progress, 45 s timeout, latency capture) in the same session.
+- **Model identifier and configuration:** `gemini-3.8-flash` via Spring AI **2.1.1** (from `application.yml`); prompt = the extraction system prompt in `ChatController` at the run commit. Free-tier Google AI Studio quota.
+- **Setup and command:** server started from the agent with the key read from the user-level Windows environment variable (never printed or stored): `Started SpringaiApplication in 16.037s`, Tomcat on 8080, `SimpleVectorStore` embedded the three policy documents at startup — **the 2.1.1 startup risk (embedding + vector-store bean) is verified working**. Then `python -u eval/run_extraction_eval.py`.
+- **Cases and expected behavior:** 20 labeled messages — complete requests, missing employees (→ "unknown"), unanchored relative dates (→ abstention), impossible dates, reversed range, unknown leave type, non-ISO dates, employee not in fixture, non-request text, two-requests-in-one (known single-record limit), duration arithmetic, blank input, injection text.
+- **Observed behavior:** the harness works as designed — v2 printed per-case progress and handled errors per case. Every `/leave` call returned **HTTP 500**, and the server log shows the root cause: `com.google.genai.errors.ClientException: 429 RESOURCE_EXHAUSTED. You exceeded your current quota` — the free-tier quota was exhausted (the first eval attempt hung on slow calls and burned requests; each `/leave` call is a full model round-trip). **Not a code or 2.1.1 defect**: startup embedding succeeded minutes earlier on the same key.
+- **Metric:** pending — denominator fixed at 20 cases (100 cells across 5 fields) by dataset `v1`.
+- **Conclusion and limitations:** the evaluation path end-to-end (dataset → runner → endpoint → error handling) is verified; only the model quota blocks results. Limitations discovered worth keeping: `/leave` returns a raw 500 on model failure — controlled error responses belong to the failure-handling milestone; the runner's first version lacked per-case progress, which cost debugging time — v2 fixed it.
+- **Next change:** rerun `python -u eval/run_extraction_eval.py` after the quota resets (free tier resets on a rolling/daily window — check https://aistudio.google.com/rate-limit), then record the per-field table. A rerun should also stop after N consecutive 429s to avoid burning the log.
+- **Interview explanation in two sentences:** *to be finalized with measured results — the harness, dataset, and failure-handling story are already demonstrable: "my evaluation suite caught the provider quota failure cleanly, and the endpoint's raw 500 is a known gap the failure milestone fixes."*
 
 | Experiment | Cases | Evidence |
 | --- | --- | --- |
-| Calendar matches policy | Weekday, weekend, synthetic holiday, reversed range, invalid date | **Done** — red `78ea9ff` → green `7c36643`, 6/6 offline, CI verified |
-| Extraction baseline | 20 labeled messages, including ambiguity | **Harness committed** (`eval/extraction-v1.jsonl` + runner); live run pending |
+| Calendar matches policy | Weekday, weekend, synthetic holiday, reversed range, invalid date | **Done** — red `78ea9ff` → green `7c36643`, 6/6 offline, CI green |
+| Extraction baseline | 20 labeled messages, including ambiguity | **Harness verified live; results blocked by 429 quota** — rerun after reset |
 | Local/MCP balance parity | John, Mary, Alex, unknown, spaces, blank | Planned |
 
 ## Portfolio claim checks

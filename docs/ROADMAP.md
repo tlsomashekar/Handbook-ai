@@ -65,13 +65,15 @@ Record the Spring AI version and model id in every experiment row — results ar
 
 **Status:** done — tools return typed records (`BalanceResult`, `WorkingDaysResult`, `LeaveEligibility`); `LeaveEligibilityService` computes the decision in Java; 12/12 offline tests green including the injection-invariance test; `/leave-assessment` live verification on the ollama profile still pending.
 
-### 4. Observability — 1 week (5–7 h)
+### 4. Observability — 1 week (5–7 h) — ✅ complete (offline-verified)
 
 **Learn:** tracing, structured logs, token/latency accounting; Spring AI's observability and micrometer support.
 
 **Build:** log every tool call (name, arguments, result, latency) and every model call (tokens, latency) in a structured, greppable form; keep secrets and employee text out of logs.
 
 **Exit:** one command reproduces a full trace of a request end-to-end — this is also the demo evidence the later milestones rely on, and the audit backbone the identity milestone builds on.
+
+**Status:** done — `ObservabilityService` emits one-line JSON for every tool call (`ai.tools`: name, args, typed result, latency) and model endpoint (`ai.model`: endpoint, latency, error); Spring AI observation logging enabled for token accounting; privacy rule (no user message content) and escaping tested — 16/16 offline tests green, commit `ff77eea`. Live trace capture pending the next ollama-profile run.
 
 ### 5. MCP depth — 1 week (5–7 h)
 
